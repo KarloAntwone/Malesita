@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un mensaje especial para ti</title>
+    <style>
+        /* FONDO DE CORAZONES EN MOVIMIENTO */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffb3ba; 
+            background-image: 
+                radial-gradient(circle at 50% 34%, rgba(255,255,255,0.4) 36%, transparent 37%),
+                radial-gradient(circle at 34% 50%, rgba(255,255,255,0.4) 36%, transparent 37%),
+                radial-gradient(circle at 66% 50%, rgba(255,255,255,0.4) 36%, transparent 37%),
+                linear-gradient(45deg, transparent 44%, rgba(255,255,255,0.4) 44%, rgba(255,255,255,0.4) 56%, transparent 57%),
+                linear-gradient(135deg, transparent 44%, rgba(255,255,255,0.4) 44%, rgba(255,255,255,0.4) 56%, transparent 57%);
+            background-size: 60px 60px;
+            background-position: 0 0, -30px -30px, 30px -30px, 0 0, 0 0;
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            animation: moverFondo 20s linear infinite;
+            perspective: 1000px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes moverFondo {
+            from { background-position: 0 0, -30px -30px, 30px -30px, 0 0, 0 0; }
+            to { background-position: 60px 60px, 30px 30px, 90px 30px, 60px 60px, 60px 60px; }
+        }
+
+        /* CONTENEDOR PRINCIPAL INTERFAZ */
+        .interfaz-contenedor {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1100px;
+            gap: 0; /* Empieza pegado y crece al abrir */
+            transition: gap 0.8s ease-in-out;
+        }
+
+        /* CONTENEDOR DEL SOBRE */
+        .contenedor-sobre {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 320px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        /* EL SOBRE (CUERPO BASE) */
+        .sobre {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 320px;
+            background-color: #d9534f; 
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        /* SOLAPAS INTERNAS DEL SOBRE */
+        .sobre::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(30deg, #c14945 49%, transparent 50%),
+                        linear-gradient(-30deg, #c14945 49%, transparent 50%);
+            z-index: 3;
+        }
+
+        /* SOLAPA SUPERIOR */
+        .solapa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 250px solid transparent;
+            border-right: 250px solid transparent;
+            border-top: 165px solid #d9534f;
+            border-radius: 4px;
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out, z-index 0.3s;
+            z-index: 11;
+        }
+
+        /* LA CARTA (ESTABLE - YA NO SE MUEVE CON JAVASCRIPT) */
+        .carta {
+            width: 0; /* Empieza colapsada para simular que está oculta */
+            max-width: 500px;
+            overflow: hidden;
+            opacity: 0;
+            background: #ffffff;
+            box-sizing: border-box;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.15);
+            transition: width 0.8s ease-in-out, opacity 0.4s ease-in-out, padding 0.8s ease-in-out;
+            padding: 0; /* Sin relleno inicial */
+        }
+
+        /* TEXTO DE LA CARTA */
+        .carta-contenido {
+            min-width: 380px; /* Evita que el texto se deforme mientras se abre de lado */
+            color: #2c3e50;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+        .fecha { font-size: 0.85rem; color: #7f8c8d; text-align: right; margin-bottom: 20px; font-style: italic; }
+        h1 { font-size: 1.35rem; margin-bottom: 20px; color: #1a252f; font-weight: normal; }
+        p { margin-bottom: 15px; text-indent: 20px; text-align: justify; }
+        .despedida { margin-top: 30px; text-align: right; font-style: italic; }
+        .firma { text-align: right; font-weight: bold; color: #c0392b; font-size: 1.2rem; }
+
+        /* BOTÓN INTERACTIVO PARA ABRIR */
+        .btn-abrir {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            color: #d9534f;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 20;
+            transition: all 0.3s ease;
+            font-family: sans-serif;
+        }
+        .btn-abrir:hover {
+            background: #fff5f5;
+            transform: translate(-50%, -53%) scale(1.05);
+        }
+
+        /* ==========================================
+           ANIMACIÓN DE APERTURA TOTALMENTE FIABLE
+        ========================================== */
+        
+        /* 1. Girar solapa */
+        .interfaz-contenedor.abierto .solapa {
+            transform: rotateX(180deg);
+            z-index: 1;
+            border-top-color: #c14945;
+        }
+
+        /* 2. Separar el sobre de la carta */
+        .interfaz-contenedor.abierto {
+            gap: 40px;
+        }
+
+        /* 3. Mostrar la carta expandiéndola lateralmente */
+        .interfaz-contenedor.abierto .carta {
+            width: 100%;
+            opacity: 1;
+            padding: 40px 35px;
+        }
+
+        /* Ocultar botón */
+        .interfaz-contenedor.abierto .btn-abrir {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.7);
+        }
+
+        /* RESPONSIVO PARA CELULARES */
+        @media (max-width: 900px) {
+            .interfaz-contenedor {
+                flex-direction: column;
+                padding-top: 100px;
+            }
+            .interfaz-contenedor.abierto {
+                gap: 20px;
+            }
+            .solapa {
+                border-left-width: 45vw;
+                border-right-width: 45vw;
+                border-top-width: 30vw;
+            }
+            .carta-contenido {
+                min-width: auto; /* Se adapta al ancho de la pantalla móvil */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="interfaz-contenedor" id="interfazFlex">
+        
+        <div class="contenedor-sobre">
+            <div class="solapa"></div>
+            
+            <div class="sobre"></div>
+            
+            <button class="btn-abrir" onclick="abrirSobre()">Abrir carta ♥</button>
+        </div>
+
+        <div class="carta" id="cartaHoja">
+            <div class="carta-contenido">
+                <div class="fecha">11 de junio de 2026</div>
+                
+                <h1>Querida Malesita,</h1>
+                
+                <p>
+                    La verdad es la primera vez que hago esto, despues de varios años, 
+                    veia esto en la prepa y pues cuando sali ya no volvi a hacer nada parecido,
+                    si estas viendo esto es porque si pude jaja y eso quiere decir que, tengo algo 
+                    muy importante que decirte y es que apesar que nos conocemos hace relativamente poco 
+                    y fue algo muy espontáneo por asi decirlo , me he encariñado demasiado contigo y 
+                    me gusta demasiado que hayas llegado a mi vida, porque realmente veo que te intereso, te interesa 
+                    lo que hago, lo que pienso, lo que siento y todo, y es algo super bonito la verdad porque me siento
+                    demasiado agusto contigo y quiero que sepas que realmente te quiero y no pienso dejarte ir por 
+                    nada del mundo mundial, porque veo y siento en ti mi complemento, siento demasiada 
+                    conexión contigo y es algo que no es normal, literalmente me gusta todo de ti, 
+                    amo tu personalidad, amo tu forma de ser, amo como eres conmigo, amo tus ojitos tan monitos
+                    , amo tus cejitas, amo tu naricita aunque a ti no te guste, y lo mas seguro que ame como 
+                    te mirarás con lentes, y sinceramente no quiero q seas temporal en mi vida ya que en ti 
+                    encontre todo lo que busco, y lo que quiero desde niño, literal haces demasiado 
+                    feliz a mi niño interior y creo que esa es una de las razones por la cual 
+                    tengo tan claro que quiero que seas tu.
+                </p>
+                
+                <p>
+                    Gracias por haber llegado a mi vida, te queyo mucho.
+                </p>
+                
+                <div class="despedida">Con demasiadisimo cariño,</div>
+                <div class="firma">Kalito</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function abrirSobre() {
+            // Ahora la clase se le pone al contenedor papá, manejando todo al mismo tiempo de forma segura
+            const interfaz = document.getElementById('interfazFlex');
+            interfaz.classList.add('abierto');
+        }
+    </script>
+
+</body>
+</html>
